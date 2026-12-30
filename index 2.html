@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="id" data-lang="en" class="hack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dandi</title>
+<style>
+:root{
+  --cols:12;--gap:24px;--margin:72px;
+  --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:48px;--s6:96px;
+  --fs-head:clamp(3rem,1rem + 10vw,5.5rem);--fs-title:1.5rem;--fs-body:1.0625rem;--fs-label:.8125rem;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-accent:ui-monospace,Menlo,Consolas,monospace;
+  --t:150ms;--ease:cubic-bezier(.2,.7,.2,1);--radius:8px;
+  --ao:0 2px 4px rgba(0,0,0,.28),0 16px 32px -16px rgba(0,0,0,.45);
+}
+@media (max-width:767px){:root{--cols:4;--margin:20px}}
+/* warna: 1 latar, 1 teks, 1 teks lembut, 1 garis, 1 aksen */
+:root,.hack{--bg:#07100a;--ink:#e6f2e9;--soft:#9ab0a0;--line:#24392b;--accent:#35ff6b;--day:#f1f8f3;--day-ink:#0f1a12;--day-soft:#45594b;--day-line:#c6d8cb;--day-accent:#0a6a2b}
+.dark{--bg:#0e120f;--ink:#eef2ef;--soft:#a3ada6;--line:#2b342e}
+.light{--bg:#f1f8f3;--ink:#0f1a12;--soft:#45594b;--line:#c6d8cb;--accent:#0a6a2b}
+.blood{--bg:#e5383b;--ink:#000;--soft:#1c0405;--line:#5c0f11;--accent:#000;--day:#ffe3e3;--day-ink:#000;--day-soft:#3d1516;--day-line:#e6b4b5;--day-accent:#000}
+.light,.light.day{--day:#f1f8f3;--day-ink:#0f1a12;--day-soft:#45594b;--day-line:#c6d8cb;--day-accent:#0a6a2b}
+html.day{--ink:var(--day-ink);--soft:var(--day-soft);--line:var(--day-line);--accent:var(--day-accent)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{color:var(--ink);font:400 var(--fs-body)/1.5 var(--font);overflow-x:clip}
+html[data-lang=en] span[lang=id],html[data-lang=id] span[lang=en]{display:none}
+h1,h2,h3,b,strong{font-weight:700}
+h1,h2,h3{line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+h2,h3{font-size:var(--fs-title)}
+p,li{max-width:46ch}
+small,figcaption{font-size:var(--fs-label)}
+a{color:inherit;text-underline-offset:var(--s1)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.grid,nav,section,footer{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--margin);align-content:start}
+section>*,footer>*{grid-column:1/-1}
+.text{grid-column:1/-1}
+@media (min-width:768px){.text{grid-column:1/span 8}}
+@media (min-width:1200px){.text{grid-column:1/span 5}}
+section{padding-block:var(--s6) 0;scroll-margin-top:var(--s6)}
+h2{margin-bottom:var(--s4)}
+h2::before{content:"";display:inline-block;width:var(--s2);height:var(--s2);margin-right:var(--s2);vertical-align:middle;background:var(--accent)}
+
+nav{position:sticky;top:0;z-index:5;align-items:center;height:64px;align-content:center;isolation:isolate}
+nav::before,nav::after,#menu::before,#menu::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg)}
+nav::after,#menu::after{background:var(--day);opacity:var(--p,0)}
+nav strong{grid-column:1/span 2}
+.tools{grid-column:-3/-1;display:flex;justify-content:flex-end;gap:var(--s3);font-size:var(--fs-label);white-space:nowrap}
+.tools button{min-width:var(--s5);min-height:var(--s5);text-align:right}
+html[data-lang=en] #lang .en,html[data-lang=id] #lang .idn{color:var(--accent)}
+#menu{display:none;position:absolute;top:100%;left:0;right:0;padding:var(--s3) var(--margin);isolation:isolate}
+#menu.open{display:grid;justify-items:end}
+#menu a{padding:var(--s2) 0;text-decoration:none}
+#bar{position:fixed;top:0;left:0;width:100%;height:2px;background:var(--ink);transform-origin:0 50%;transform:scaleX(0);z-index:6}
+
+/* layar pertama */
+header.grid{min-height:calc(100svh - 64px);align-content:center;row-gap:var(--s4);padding-block:var(--s6)}
+header>div.intro-copy{grid-column:1/-1;align-self:center}
+@media (min-width:768px){header>div.intro-copy{grid-column:1/span 6;grid-row:1}header>#stage{grid-column:7/-1;grid-row:1}}
+h1{font-size:var(--fs-head);line-height:1.02;letter-spacing:-.035em;margin-bottom:var(--s5)}
+h1 i{font-style:normal;font-family:var(--font-accent);color:var(--accent)}
+.lead{max-width:calc((100% - 5 * var(--gap)) / 6 * 5 + 4 * var(--gap));margin-bottom:var(--s5);color:var(--soft)}
+.actions{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}
+.button{display:inline-block;background:var(--accent);color:var(--on,var(--bg));font-weight:700;text-decoration:none;padding:var(--s3) var(--s4);border-radius:var(--radius);box-shadow:var(--ao)}
+html.day .button{color:var(--on,var(--day))}
+.arr{display:inline-block}
+.link{padding:var(--s3) 0}
+#stage{opacity:.9;position:relative;height:clamp(280px,56vh,560px);align-self:center}
+#stage img,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage.live img{visibility:hidden}
+@media (max-width:767px){header.grid{padding-block:var(--s5) 0;row-gap:var(--s6)}header>div.intro-copy{min-height:calc(100svh - 64px - var(--s6));display:flex;flex-direction:column;justify-content:center}#stage{grid-column:1/-1;height:320px}}
+
+/* lapisan gerak */
+#day{position:fixed;inset:0;z-index:-3;background:var(--day);opacity:0}
+#rain{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+.hack #rain{display:block}
+.layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--line);font-size:var(--fs-label)}
+.layer>div{position:absolute;inset:0;height:200%}
+.layer>div>div{position:relative;height:50%}
+.layer span{position:absolute;white-space:nowrap}
+#back{z-index:-2;font-size:var(--fs-title)}
+#front{z-index:1}
+html:not(.motion) .layer{display:none}
+
+/* fokus: disematkan satu layar */
+.focus{margin:0;list-style:none;display:grid;gap:var(--s4)}
+.focus li{display:flex;gap:var(--s3);align-items:center}
+.motion #pin{display:block;padding:0;height:calc(200svh - 64px)}
+.motion #pin .stick{position:sticky;top:64px;height:calc(100svh - 64px);align-content:center}
+.motion .focus li{grid-area:1/1;opacity:0;transform:translateY(var(--s4));transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.motion .focus li.on{opacity:1;transform:none}
+.ic{flex:none;width:var(--s6);fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ic.turn{width:var(--s5);height:var(--s5);margin-inline:var(--s4)}
+.stick>*{grid-column:1/-1}
+@media (min-width:768px){.stick>.text{grid-column:1/span 8}}
+@media (min-width:1200px){.stick>.text{grid-column:1/span 5}}
+
+#about .text>*{margin-bottom:var(--s3)}
+#about h3{margin-top:var(--s5)}
+.meta{font-size:var(--fs-label);color:var(--soft)}
+#term{display:none;font:400 var(--fs-label)/1.5 var(--font);white-space:pre-wrap;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s3);min-height:11em;box-shadow:var(--ao)}
+.hack #term{display:block}
+
+.slider{overflow:hidden}
+.track{display:flex;width:max-content;animation:run 30s linear infinite}
+.track figure{width:120px;margin-right:var(--s3);padding:var(--s3) 0;text-align:center;font-size:var(--fs-label);border:1px solid var(--line);border-radius:var(--radius)}
+.track svg{width:76px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:float 2.4s ease-in-out infinite}
+.track figure:nth-child(even) svg{animation-delay:-1.2s}
+
+@media (max-width:767px){.lead{max-width:none}}
+.cards{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap);position:relative}
+.item{grid-column:1/-1;border:1px solid var(--line);border-radius:var(--radius);padding:var(--s4);box-shadow:var(--ao);transform-origin:50% 0}
+@media (min-width:768px){.item{grid-column:span 6}}
+.item small{color:var(--soft)}
+.item h3{margin:var(--s2) 0}
+.item p{color:var(--soft)}
+.item ul{list-style:none}
+.item li{padding-block:var(--s2)}
+.go{display:inline-block;margin-top:var(--s3);padding-block:var(--s2)}
+.art,.f1,.foto img{display:block;width:100%;filter:grayscale(1)}
+.art{margin-bottom:var(--s3)}
+.f1{margin-block:var(--s3)}
+.foto{margin-block:var(--s3)}
+.foto img{border-radius:var(--radius)}
+
+footer{padding-block:var(--s6);row-gap:var(--s3);justify-items:start}
+
+/* micro-interaction: satu waktu, satu kurva */
+a,button{transition:color var(--t) var(--ease),scale var(--t) var(--ease),opacity var(--t) var(--ease);-webkit-tap-highlight-color:transparent}
+.arr{transition:translate var(--t) var(--ease)}
+.item{transition:border-color var(--t) var(--ease),scale var(--t) var(--ease)}
+@media (hover:hover){
+  a:not(.button):hover,button:hover{color:var(--accent)}
+  .button:hover{opacity:.86}
+  a:hover .arr{translate:2px 0}
+  .item:hover{border-color:var(--soft)}
+}
+a:active,button:active,.item:active{scale:.97;transition-duration:0s}
+:focus-visible{outline:2px solid var(--ink);outline-offset:var(--s1)}
+
+/* reveal judul, sekali saja */
+.intro h1 .ch{display:inline-block;animation:letter .4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i)*30ms)}
+.w{display:inline-block;white-space:nowrap}
+.intro .lead{animation:letter .4s cubic-bezier(.16,1,.3,1) .56s both}
+.intro .actions{animation:letter .4s cubic-bezier(.16,1,.3,1) .72s both}
+@keyframes letter{from{opacity:0;transform:translateY(12px);filter:blur(6px)}}
+
+.ic.type path{stroke-dasharray:100;animation:type 3s ease-in-out infinite}
+.ic.pulse{animation:pulse 2s ease-in-out infinite}
+.ic.open{animation:open 2s ease-in-out infinite}
+.ic.lock .m{animation:unlock 2.4s ease-in-out infinite}
+.ic.turn{animation:turn 6s linear infinite}
+.art .bob,.art .slide,.f1 .car{animation:bob 2s ease-in-out infinite}
+.art .blink,.f1 .cup{animation:blink 2.7s ease-in-out infinite}
+.art .ball{animation:ball 1.8s linear infinite alternate}
+.art .lift{animation:lift 1.6s ease-in-out infinite}
+.f1 .road{animation:road .5s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+@keyframes float{50%{transform:translateY(-6px) rotateY(30deg)}}
+@keyframes type{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
+@keyframes pulse{50%{transform:scale(1.15)}}
+@keyframes open{50%{transform:scaleX(1.18)}}
+@keyframes unlock{40%,70%{transform:translateY(-7px)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.5}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes ball{50%{transform:translate(90px,-34px)}100%{transform:translate(180px,14px)}}
+@keyframes lift{0%,100%{transform:translateY(10px)}50%{transform:translateY(-14px)}}
+@keyframes road{to{stroke-dashoffset:34}}
+.track .ic *{animation:none}
+
+#gridlines{position:fixed;inset:0;z-index:9;pointer-events:none;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--margin)}
+#gridlines i{background:rgba(255,0,200,.12);border-inline:1px solid rgba(255,0,200,.6)}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div id="day" aria-hidden="true"></div>
+<div class="layer" id="back" aria-hidden="true"><div><div><span style="top:6%;left:58%">1 0 1</span><span style="top:22%;left:86%">&lt;/&gt;</span><span style="top:48%;left:68%">{ }</span><span style="top:67%;left:92%">0 1</span><span style="top:88%;left:54%">$</span></div><div><span style="top:6%;left:58%">1 0 1</span><span style="top:22%;left:86%">&lt;/&gt;</span><span style="top:48%;left:68%">{ }</span><span style="top:67%;left:92%">0 1</span><span style="top:88%;left:54%">$</span></div></div></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="layer" id="front" aria-hidden="true"><div><div><span style="top:8%;left:var(--s2)">{ }</span><span style="top:27%;right:var(--s2)"></></span><span style="top:46%;left:var(--s2)">01</span><span style="top:66%;right:var(--s2)">#</span><span style="top:86%;left:var(--s2)">$_</span></div><div><span style="top:8%;left:var(--s2)">{ }</span><span style="top:27%;right:var(--s2)"></></span><span style="top:46%;left:var(--s2)">01</span><span style="top:66%;right:var(--s2)">#</span><span style="top:86%;left:var(--s2)">$_</span></div></div></div>
+<div id="bar"></div>
+<nav><strong>Dandi.</strong>
+<div class="tools"><button id="lang" aria-label="Language"><b class="en">EN</b> / <b class="idn">ID</b></button><button id="theme" aria-label="Theme">☼</button><button id="burger" aria-label="Menu" aria-expanded="false">☰</button></div>
+<div id="menu"><a href="#skills"><span lang="en">Skills</span><span lang="id">Kemampuan</span></a><a href="#kerja"><span lang="en">Work</span><span lang="id">Kerja</span></a><a href="#school-s"><span lang="en">School</span><span lang="id">Sekolah</span></a><a href="#project-s">Project</a><a href="#hobby"><span lang="en">Hobbies</span><span lang="id">Hobi</span></a></div></nav>
+<main>
+<header class="grid">
+  <div class="intro-copy">
+    <h1><span lang="en">Hi, I’m <i>Dandi!</i></span><span lang="id">Halo, gw <i>Dandi!</i></span></h1>
+    <p class="lead"><span lang="en">Learning HTML5, Python, JavaScript and GitHub, one project at a time.</span><span lang="id">Belajar HTML5, Python, JavaScript, dan GitHub, satu project demi satu.</span></p>
+    <div class="actions"><a class="button" href="#project-s"><span lang="en">View Projects</span><span lang="id">Lihat Project</span> <span class="arr">→</span></a><a class="link" href="#about"><span lang="en">About Me</span><span lang="id">Tentang Gw</span></a></div>
+  </div>
+  <div id="stage" role="img" aria-label="Rubik, Photobooth, Nihon Go Line, Love Pong"><img src="hero-still.webp" alt="" onerror="this.remove()"></div>
+</header>
+<div id="about">
+<section id="pin"><div class="stick grid"><div class="text"><p><span lang="en">Currently, I’m on a journey to improve my programming and technical skills, focusing on:</span><span lang="id">Sekarang gw lagi ningkatin skill programming dan teknis, fokus di:</span></p><br></div><div class="text"><ul class="focus"><li style="--c:#5ec8ff"><svg class="ic type" viewBox="0 0 80 60" aria-hidden="true"><path pathLength="100" d="M14 14h24M24 26h34M24 38h22M14 50h30M14 22v20"/></svg><div><span lang="en"><b>Python</b> – Programming fundamentals, scripting, and automation.</span><span lang="id"><b>Python</b> – Dasar pemrograman, scripting, dan otomasi.</span></div></li><li style="--c:#ffd43b"><svg class="ic pulse" viewBox="0 0 80 60" aria-hidden="true"><path d="M32 10c-10 0-4 18-14 20 10 2 4 20 14 20M48 10c10 0 4 18 14 20-10 2-4 20-14 20"/></svg><div><span lang="en"><b>JavaScript</b> – Web development and interactive applications.</span><span lang="id"><b>JavaScript</b> – Pengembangan web dan aplikasi interaktif.</span></div></li><li style="--c:#ff8a5c"><svg class="ic open" viewBox="0 0 80 60" aria-hidden="true"><path d="M26 16 12 30l14 14M54 16l14 14-14 14M46 12 34 48"/></svg><div><span lang="en"><b>HTML &amp; CSS</b> – Building and designing websites.</span><span lang="id"><b>HTML &amp; CSS</b> – Membangun dan mendesain website.</span></div></li><li style="--c:#5fe0a8"><svg class="ic lock" viewBox="0 0 80 60" aria-hidden="true"><rect x="22" y="28" width="36" height="26" rx="5"/><path class="m" d="M30 28v-9a10 10 0 0 1 20 0v9"/></svg><div><span lang="en"><b>Cybersecurity</b> – Learning ethical hacking, vulnerability research, and bug bounty hunting.</span><span lang="id"><b>Cybersecurity</b> – Belajar ethical hacking, riset celah keamanan, dan bug bounty.</span></div></li><li style="--c:#c792ff"><svg class="ic turn" viewBox="0 0 80 60" aria-hidden="true"><circle cx="40" cy="30" r="8"/><circle cx="40" cy="30" r="18"/><path d="M40 4v8M40 48v8M14 30h8M58 30h8M22 12l5 5M53 43l5 5M58 12l-5 5M27 43l-5 5"/></svg><div><span lang="en"><b>IT &amp; Technology</b> – Exploring different tools, technologies, and development environments.</span><span lang="id"><b>IT &amp; Teknologi</b> – Eksplorasi berbagai tools, teknologi, dan lingkungan development.</span></div></li></ul></div></div></section>
+<section><div class="text">
+  <h2><span lang="en">About Me</span><span lang="id">Tentang Gw</span></h2>
+  <p>💻 Aspiring Developer | Cybersecurity Enthusiast | Bug Bounty Hunter</p>
+  <p><span lang="en">I’m an aspiring developer and cybersecurity enthusiast who enjoys exploring technology, solving problems, and learning how things work behind the scenes.</span><span lang="id">Gw calon developer dan penggemar cybersecurity yang suka eksplor teknologi, mecahin masalah, dan belajar cara kerja sesuatu di balik layar.</span></p>
+  <h3><span lang="en">🚀 My Journey</span><span lang="id">🚀 Perjalanan Gw</span></h3>
+  <path pathLength="100" d="M14 14h24M24 26h34M24 38h22M14 50h30M14 22v20"/></svg><div><span lang="en"><b>Python</b> – Programming fundamentals, scripting, and automation.</span><span lang="id"><b>Python</b> – Dasar pemrograman, scripting, dan otomasi.</span></div></li><li style="--c:#ffd43b"><svg class="ic pulse" viewBox="0 0 80 60" aria-hidden="true"><path d="M32 10c-10 0-4 18-14 20 10 2 4 20 14 20M48 10c10 0 4 18 14 20-10 2-4 20-14 20"/></svg><div><span lang="en"><b>JavaScript</b> – Web development and interactive applications.</span><span lang="id"><b>JavaScript</b> – Pengembangan web dan aplikasi interaktif.</span></div></li><li style="--c:#ff8a5c"><svg class="ic open" viewBox="0 0 80 60" aria-hidden="true"><path d="M26 16 12 30l14 14M54 16l14 14-14 14M46 12 34 48"/></svg><div><span lang="en"><b>HTML &amp; CSS</b> – Building and designing websites.</span><span lang="id"><b>HTML &amp; CSS</b> – Membangun dan mendesain website.</span></div></li><li style="--c:#5fe0a8"><svg class="ic lock" viewBox="0 0 80 60" aria-hidden="true"><rect x="22" y="28" width="36" height="26" rx="5"/><path class="m" d="M30 28v-9a10 10 0 0 1 20 0v9"/></svg><div><span lang="en"><b>Cybersecurity</b> – Learning ethical hacking, vulnerability research, and bug bounty hunting.</span><span lang="id"><b>Cybersecurity</b> – Belajar ethical hacking, riset celah keamanan, dan bug bounty.</span></div></li><li style="--c:#c792ff"><svg class="ic turn" viewBox="0 0 80 60" aria-hidden="true"><circle cx="40" cy="30" r="8"/><circle cx="40" cy="30" r="18"/><path d="M40 4v8M40 48v8M14 30h8M58 30h8M22 12l5 5M53 43l5 5M58 12l-5 5M27 43l-5 5"/></svg><div><span lang="en"><b>IT &amp; Technology</b> – Exploring different tools, technologies, and development environments.</span><span lang="id"><b>IT &amp; Teknologi</b> – Eksplorasi berbagai tools, teknologi, dan lingkungan development.</span></div></li></ul>
+<h3><span lang="en">🚀 My Journey</span><span lang="id">🚀 Perjalanan Gw</span></h3>
+<p><span lang="en">I’m still learning, experimenting, and building my knowledge from the ground up. I believe that programming is a continuous learning process, and every mistake is an opportunity to improve.</span><span lang="id">Gw masih belajar, eksperimen, dan bangun pengetahuan dari nol. Menurut gw, programming itu proses belajar terus-menerus, dan tiap kesalahan adalah kesempatan buat berkembang.</span></p><p><span lang="en">I enjoy participating in projects, exploring new technologies, solving technical challenges, and discovering vulnerabilities through ethical security research.</span><span lang="id">Gw suka ikut project, eksplor teknologi baru, nyelesaiin tantangan teknis, dan nemuin celah lewat riset keamanan yang etis.</span></p><p><span lang="en">My goal is to become a skilled developer with a strong understanding of software development and cybersecurity.</span><span lang="id">Tujuan gw jadi developer andal yang paham banget software development dan cybersecurity.</span></p><p><span lang="en"><b>Learning by doing. Building through curiosity. Improving every day.</b></span><span lang="id"><b>Belajar sambil praktik. Berkarya dari rasa penasaran. Berkembang tiap hari.</b></span></p><p><span lang="en">📌 Everything here is part of my learning journey. More projects and experiments coming soon!</span><span lang="id">📌 Semua di sini bagian dari perjalanan belajar gw. Project dan eksperimen lain segera nyusul!</span></p>
+  <p class="meta">● <span lang="en">Based in Japan · always learning</span><span lang="id">Di Jepang · terus belajar</span></p>
+  <pre id="term" aria-hidden="true"></pre>
+</div></section>
+</div>
+<section id="skills"><h2><span lang="en">Skills &amp; stack</span><span lang="id">Kemampuan</span></h2><div class="slider"><div class="track"><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M26 16 12 30l14 14M54 16l14 14-14 14M46 12 34 48"/></svg><figcaption>HTML5</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M14 14h24M24 26h34M24 38h22M14 50h30M14 22v20"/></svg><figcaption>Python</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M32 10c-10 0-4 18-14 20 10 2 4 20 14 20M48 10c10 0 4 18 14 20-10 2-4 20-14 20"/></svg><figcaption>JavaScript</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M24 20v20M24 40c0-14 32-6 32-20"/><circle cx="24" cy="14" r="6"/><circle cx="24" cy="46" r="6"/><circle cx="56" cy="14" r="6"/></svg><figcaption>GitHub</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M16 12h48v28H38L26 50V40H16z"/><path d="M28 26h.1M40 26h.1M52 26h.1"/></svg>Claude AI</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><circle cx="30" cy="30" r="18"/><circle cx="50" cy="30" r="18"/></svg>Gemini AI</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><rect x="12" y="10" width="56" height="40" rx="6"/><path d="M22 22l9 8-9 8M38 40h18"/></svg>Codex</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M30 12H18v36h12M50 12h12v36H50M36 38l8-16"/></svg>OpenCode</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M26 16 12 30l14 14M54 16l14 14-14 14M46 12 34 48"/></svg><figcaption>HTML5</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M14 14h24M24 26h34M24 38h22M14 50h30M14 22v20"/></svg><figcaption>Python</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M32 10c-10 0-4 18-14 20 10 2 4 20 14 20M48 10c10 0 4 18 14 20-10 2-4 20-14 20"/></svg><figcaption>JavaScript</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M24 20v20M24 40c0-14 32-6 32-20"/><circle cx="24" cy="14" r="6"/><circle cx="24" cy="46" r="6"/><circle cx="56" cy="14" r="6"/></svg><figcaption>GitHub</figcaption></figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M16 12h48v28H38L26 50V40H16z"/><path d="M28 26h.1M40 26h.1M52 26h.1"/></svg>Claude AI</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><circle cx="30" cy="30" r="18"/><circle cx="50" cy="30" r="18"/></svg>Gemini AI</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><rect x="12" y="10" width="56" height="40" rx="6"/><path d="M22 22l9 8-9 8M38 40h18"/></svg>Codex</figure><figure><svg viewBox="0 0 80 60" aria-hidden="true"><path d="M30 12H18v36h12M50 12h12v36H50M36 38l8-16"/></svg>OpenCode</figure></div></div></section>
+<section id="kerja"><h2><span lang="en">Work</span><span lang="id">Kerja</span></h2><div id="work" class="cards"></div></section>
+<section id="school-s"><h2><span lang="en">School</span><span lang="id">Sekolah</span></h2><div id="school" class="cards"></div></section>
+<section><h2><span lang="en">Languages</span><span lang="id">Bahasa</span></h2><div class="cards"><div class="item"><h3>Indonesia, English, 日本語</h3><p>中文 (<span lang="en">still learning</span><span lang="id">masih belajar</span>)</p></div></div></section>
+<section id="hobby"><h2><span lang="en">Hobbies &amp; Interests</span><span lang="id">Hobi &amp; Minat</span></h2><div class="cards">
+    <div class="item"><svg class="f1" viewBox="0 0 300 90" aria-hidden="true"><g class="car"><path d="M20 38h24l8 8h62l22-18h26l12 16 70 8v8H20z" fill="#3b5bff"/><path d="M14 24h24v8H14zM236 56h40v7h-40z" fill="#ff5c5c"/><g fill="#111" stroke="#94a0b4" stroke-width="4"><circle class="w" cx="68" cy="60" r="17"/><circle cx="212" cy="60" r="17"/></g></g><path class="road" d="M0 82h300" stroke="#94a0b4" stroke-width="3" stroke-dasharray="20 14"/></svg>
+    <ul><li><span lang="en">🏁 I’m a huge Formula 1 enthusiast and enjoy watching F1 races.</span><span lang="id">🏁 Gw penggemar berat Formula 1 dan suka nonton balapan F1.</span></li><li><span lang="en">🏎️ My favorite driver is Max Verstappen — in my opinion, one of the greatest drivers in F1 history.</span><span lang="id">🏎️ Pembalap favorit gw Max Verstappen — menurut gw, salah satu pembalap terhebat dalam sejarah F1.</span></li><li><span lang="en">💻 Passionate about learning programming, cybersecurity, and exploring new technologies.</span><span lang="id">💻 Semangat belajar programming, cybersecurity, dan eksplor teknologi baru.</span></li><li><span lang="en">🎮 Enjoy exploring technology, solving problems, and learning new things.</span><span lang="id">🎮 Suka eksplor teknologi, mecahin masalah, dan belajar hal baru.</span></li></ul></div>
+    <div class="item"><h3>Max Verstappen</h3><figure class="foto" hidden><img src="max.jpg" alt="Max Verstappen" onload="this.parentElement.hidden=false"><figcaption></figcaption></figure><figure class="foto" hidden><img src="rb20.jpg" alt="Red Bull RB20" onload="this.parentElement.hidden=false"><figcaption></figcaption></figure><p><span lang="en">4× F1 World Champion</span><span lang="id">Juara Dunia F1 4×</span></p>
+    <svg class="f1" viewBox="0 0 320 100" aria-hidden="true"><g class="cup" style="animation-delay:-0.0s" transform="translate(20 0)"><g fill="#ffd43b"><path d="M10 14h40v18a20 20 0 0 1-40 0z"/><path d="M26 50h8v16h-8zM14 66h32v9H14z"/></g><path d="M10 20H2c0 13 6 18 13 18M50 20h8c0 13-6 18-13 18" fill="none" stroke="#ffd43b" stroke-width="4"/><text x="30" y="94" text-anchor="middle" font-size="14" fill="currentColor">2021</text></g><g class="cup" style="animation-delay:-0.4s" transform="translate(95 0)"><g fill="#ffd43b"><path d="M10 14h40v18a20 20 0 0 1-40 0z"/><path d="M26 50h8v16h-8zM14 66h32v9H14z"/></g><path d="M10 20H2c0 13 6 18 13 18M50 20h8c0 13-6 18-13 18" fill="none" stroke="#ffd43b" stroke-width="4"/><text x="30" y="94" text-anchor="middle" font-size="14" fill="currentColor">2022</text></g><g class="cup" style="animation-delay:-0.8s" transform="translate(170 0)"><g fill="#ffd43b"><path d="M10 14h40v18a20 20 0 0 1-40 0z"/><path d="M26 50h8v16h-8zM14 66h32v9H14z"/></g><path d="M10 20H2c0 13 6 18 13 18M50 20h8c0 13-6 18-13 18" fill="none" stroke="#ffd43b" stroke-width="4"/><text x="30" y="94" text-anchor="middle" font-size="14" fill="currentColor">2023</text></g><g class="cup" style="animation-delay:-1.2000000000000002s" transform="translate(245 0)"><g fill="#ffd43b"><path d="M10 14h40v18a20 20 0 0 1-40 0z"/><path d="M26 50h8v16h-8zM14 66h32v9H14z"/></g><path d="M10 20H2c0 13 6 18 13 18M50 20h8c0 13-6 18-13 18" fill="none" stroke="#ffd43b" stroke-width="4"/><text x="30" y="94" text-anchor="middle" font-size="14" fill="currentColor">2024</text></g></svg></div>
+  </div></section>
+<section id="project-s"><h2>Project</h2><div id="project" class="cards"></div></section>
+</main>
+<footer><a href="mailto:dandisahde255@gmail.com"><span lang="en">Email me</span><span lang="id">Kirim email ke gw</span></a><a href="https://github.com/breadsix" target="_blank" rel="noopener">GitHub: breadsix</a></footer>
+<script>
+const root = document.documentElement;
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ISI DATA LO DI SINI: [tahun, judul, keterangan]
+const t = (en, id) => `<span lang="en">${en}</span><span lang="id">${id}</span>`;
+const data = {
+  work: [
+    ["2023 – 2027", t("Food Manufacturing", "Industri Manufaktur Makanan"), t("Japan", "Jepang")],
+    [t("4 years of experience", "4 tahun pengalaman"), "Beef Butcher", t("Cutting and processing beef.", "Pemotongan dan pengolahan daging sapi.")]
+  ],
+  school: [[t("Graduated", "Lulus"), "SMA Negeri 1 Bunguran Utara", t("Senior high school", "Sekolah Menengah Atas")]],
+  project: [
+    [t("Source code", "Kode sumber"), t("Rubik's Cube from Zero", "Belajar Rubik dari Nol"), t("Learning the Rubik's Cube from scratch.", "Belajar main rubik dari dasar."), "https://github.com/breadsix/Learning"],
+    [t("Source code", "Kode sumber"), t("Online Photobooth", "Photobooth Online"), t("A photobooth in the browser.", "Photobooth langsung di browser."), "https://github.com/breadsix/Framepic1.1"],
+    [t("Live", "Online"), t("Learning Japanese", "Belajar Bahasa Jepang"), t("A web app for learning Japanese.", "Web buat belajar bahasa Jepang."), "https://breadsix.github.io/Nihon-go-line-beta-1.1-version-by-dandi/"],
+    [t("Live", "Online"), t("Online Ping Pong", "Pingpong Online"), t("An online ping pong game.", "Game pingpong online."), "https://breadsix.github.io/Love-pong-pong/"],
+    [t("In progress", "Lagi dikerjain"), "My Workout Day", t("A workout app I'm building.", "Aplikasi workout buatan gw.")]
+  ]
+};
+const art = ["<rect x=\"112\" y=\"12\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#ff6b6b\" style=\"animation-delay:-0.0s\" class=\"blink\"/><rect x=\"145\" y=\"12\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#ffd43b\" style=\"animation-delay:-0.3s\" class=\"blink\"/><rect x=\"178\" y=\"12\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#5ec8ff\" style=\"animation-delay:-0.6s\" class=\"blink\"/><rect x=\"112\" y=\"45\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#5fe0a8\" style=\"animation-delay:-0.9s\" class=\"blink\"/><rect x=\"145\" y=\"45\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#ffffff\" style=\"animation-delay:-1.2s\" class=\"blink\"/><rect x=\"178\" y=\"45\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#ff8a5c\" style=\"animation-delay:-1.5s\" class=\"blink\"/><rect x=\"112\" y=\"78\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#c792ff\" style=\"animation-delay:-1.8s\" class=\"blink\"/><rect x=\"145\" y=\"78\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#5ec8ff\" style=\"animation-delay:-2.1s\" class=\"blink\"/><rect x=\"178\" y=\"78\" width=\"29\" height=\"29\" rx=\"4\" fill=\"#ffd43b\" style=\"animation-delay:-2.4s\" class=\"blink\"/>", "<g class=\"bob\"><rect x=\"70\" y=\"35\" width=\"100\" height=\"70\" rx=\"12\" fill=\"#c792ff\"/><rect x=\"95\" y=\"22\" width=\"34\" height=\"18\" rx=\"5\" fill=\"#c792ff\"/><circle cx=\"120\" cy=\"70\" r=\"23\" fill=\"#0b0f19\"/><circle cx=\"120\" cy=\"70\" r=\"11\" fill=\"#5ec8ff\"/></g><g class=\"slide\"><rect x=\"196\" y=\"12\" width=\"44\" height=\"96\" rx=\"4\" fill=\"#fff\"/><rect x=\"201\" y=\"17\" width=\"34\" height=\"26\" fill=\"#ff8a5c\"/><rect x=\"201\" y=\"47\" width=\"34\" height=\"26\" fill=\"#5fe0a8\"/><rect x=\"201\" y=\"77\" width=\"34\" height=\"26\" fill=\"#ffd43b\"/></g>", "<g class=\"bob\" style=\"animation-delay:-0.0s\"><rect x=\"52\" y=\"28\" width=\"62\" height=\"66\" rx=\"12\" fill=\"#ff6fae\"/><text x=\"83\" y=\"75\" text-anchor=\"middle\" font-size=\"38\" fill=\"#0b0f19\">あ</text></g><g class=\"bob\" style=\"animation-delay:-0.6s\"><rect x=\"130\" y=\"28\" width=\"62\" height=\"66\" rx=\"12\" fill=\"#ffd43b\"/><text x=\"161\" y=\"75\" text-anchor=\"middle\" font-size=\"38\" fill=\"#0b0f19\">ア</text></g><g class=\"bob\" style=\"animation-delay:-1.2s\"><rect x=\"208\" y=\"28\" width=\"62\" height=\"66\" rx=\"12\" fill=\"#5ec8ff\"/><text x=\"239\" y=\"75\" text-anchor=\"middle\" font-size=\"38\" fill=\"#0b0f19\">日</text></g>", "<path d=\"M160 8v104\" stroke=\"#667\" stroke-width=\"3\" stroke-dasharray=\"7 7\"/><rect x=\"44\" y=\"34\" width=\"12\" height=\"52\" rx=\"6\" fill=\"#5fe0a8\" class=\"bob\"/><rect x=\"264\" y=\"34\" width=\"12\" height=\"52\" rx=\"6\" fill=\"#ff6fae\" class=\"bob\" style=\"animation-delay:-1s\"/><circle cx=\"70\" cy=\"60\" r=\"9\" fill=\"#fff\" class=\"ball\"/>", "<g class=\"lift\"><rect x=\"90\" y=\"56\" width=\"140\" height=\"10\" rx=\"5\" fill=\"#94a0b4\"/><rect x=\"78\" y=\"33\" width=\"18\" height=\"56\" rx=\"5\" fill=\"#ff8a5c\"/><rect x=\"58\" y=\"43\" width=\"18\" height=\"36\" rx=\"5\" fill=\"#ff8a5c\"/><rect x=\"224\" y=\"33\" width=\"18\" height=\"56\" rx=\"5\" fill=\"#ff8a5c\"/><rect x=\"244\" y=\"43\" width=\"18\" height=\"36\" rx=\"5\" fill=\"#ff8a5c\"/></g>"];
+
+for (const [id, list] of Object.entries(data)) {
+  $(id).innerHTML = list.map(([y, title, d, url]) =>
+    `<article class="item"><small>${y}</small><h3>${title}</h3><p>${d}</p>${url ? `<a class="go" href="${url}" target="_blank" rel="noopener">${url.includes("github.io") ? t("Open", "Buka") : "GitHub"} <span class="arr">↗</span></a>` : ""}</article>`).join("");
+}
+document.querySelectorAll("#project .item").forEach((el, i) =>
+  el.insertAdjacentHTML("afterbegin", `<svg class="art" viewBox="0 0 320 120" aria-hidden="true">${art[i] || ""}</svg>`));
+
+/* judul dipecah per huruf; pembaca layar tetap dapat teks utuh */
+const h1 = document.querySelector("h1");
+const label = () => h1.setAttribute("aria-label", h1.querySelector(`[lang=${root.dataset.lang}]`).dataset.text);
+h1.querySelectorAll("[lang]").forEach(span => {
+  span.dataset.text = span.textContent;
+  let i = 0;
+  const split = (text, tag) => text.split(" ").map(w => w && `<span class="w">${[...w].map(c => `<span class="ch" style="--i:${i++}">${c}</span>`).join("")}</span>`).join(" ");
+  span.innerHTML = [...span.childNodes].map(n => n.nodeName === "I" ? `<i>${split(n.textContent)}</i>` : split(n.textContent)).join("");
+  span.setAttribute("aria-hidden", "true");
+});
+label();
+if (!calm) { root.classList.add("intro", "motion"); setTimeout(() => root.classList.remove("intro"), 1300); }
+
+/* tombol */
+const themes = ["hack", "blood", "dark", "light"];
+$("lang").onclick = () => { root.dataset.lang = root.dataset.lang === "en" ? "id" : "en"; label(); };
+$("theme").onclick = () => {
+  const now = themes.find(x => root.classList.contains(x));
+  root.classList.replace(now, themes[(themes.indexOf(now) + 1) % themes.length]);
+  dirty = true; wipe = true;
+};
+$("burger").onclick = () => {
+  const open = $("menu").classList.toggle("open");
+  $("burger").setAttribute("aria-expanded", open);
+};
+$("menu").onclick = () => { $("menu").classList.remove("open"); $("burger").setAttribute("aria-expanded", false); };
+addEventListener("touchstart", () => {}, { passive: true }); // supaya :active jalan di iPhone
+
+/* grid overlay: tombol G, hanya saat development */
+if (location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname)) {
+  addEventListener("keydown", e => {
+    if (e.key.toLowerCase() !== "g") return;
+    if ($("gridlines")) return $("gridlines").remove();
+    const n = +getComputedStyle(root).getPropertyValue("--cols");
+    document.body.insertAdjacentHTML("beforeend", `<div id="gridlines">${"<i></i>".repeat(n)}</div>`);
+  });
+}
+
+/* satu loop requestAnimationFrame untuk semua gerak */
+const items = [...document.querySelectorAll(".item")];
+const focus = [...document.querySelectorAll(".focus li")];
+const pin = $("pin"), back = $("back").firstElementChild, front = $("front").firstElementChild;
+const hex = v => { v = v.trim().slice(1); if (v.length === 3) v = [...v].map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16)); };
+const lum = rgb => rgb.map(c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((s, c, i) => s + c * [.2126, .7152, .0722][i], 0);
+let dirty = true, wipe = false, last = -1, lean = 0, draw3d = null;
+
+function paint() {
+  const p = Math.min(1, Math.max(0, scrollY / (innerHeight * .7)));
+  const q = calm ? (scrollY > innerHeight * .5 ? 1 : 0) : p;
+  root.classList.remove("day");
+  ["--ink", "--soft", "--accent", "--line", "--on"].forEach(k => root.style.removeProperty(k));
+  const css = getComputedStyle(root);
+  const night = hex(css.getPropertyValue("--bg")), day = hex(css.getPropertyValue("--day"));
+  if (q >= 1) root.classList.add("day");
+  else if (q > 0) {
+    // di tengah transisi: teks hitam atau putih, mana yang lebih kontras
+    const L = lum(night.map((c, i) => c + (day[i] - c) * q));
+    const ink = (L + .05) / .05 >= 1.05 / (L + .05) ? "#000" : "#fff";
+    ["--ink", "--soft", "--accent"].forEach(k => root.style.setProperty(k, ink));
+    root.style.setProperty("--line", ink + "4");
+    root.style.setProperty("--on", ink === "#000" ? "#fff" : "#000");
+  }
+  $("day").style.opacity = q;
+  root.style.setProperty("--p", q);
+  $("rain").style.opacity = .9 * (1 - q);
+  $("bar").style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight))})`;
+  if (calm) return;
+
+  back.style.transform = `translateY(${-(scrollY * .25) % innerHeight}px)`;
+  front.style.transform = `translateY(${-(scrollY * 1.6) % innerHeight}px)`;
+  const box = pin.getBoundingClientRect();
+  const step = Math.min(focus.length - 1, Math.max(0, Math.floor((64 - box.top) / innerHeight * focus.length)));
+  focus.forEach((li, i) => li.classList.toggle("on", i === step));
+  const atEnd = scrollY + innerHeight >= root.scrollHeight - 4;
+  items.forEach((el, i) => {
+    const side = i % 2 ? 1 : -1;
+    const top = el.parentElement.getBoundingClientRect().top + el.offsetTop;
+    const v = atEnd ? 0 : Math.min(1, Math.max(0, (top - innerHeight * .7) / (innerHeight * .3)));
+    el.style.transform = `perspective(900px) translate3d(${side * v * 16}px, ${v * 32 + lean}px, 0) rotateX(${-v * 14}deg)`;
+    el.style.opacity = 1 - v * .3;
+  });
+}
+
+const cv = $("rain"), cx = cv.getContext("2d");
+let drops = [], wide = 0;
+function size() {
+  dirty = true;
+  if (innerWidth === wide) return;
+  wide = cv.width = innerWidth; cv.height = Math.max(screen.height, innerHeight);
+  drops = Array.from({ length: Math.ceil(wide / 16) }, () => Math.random() * 50);
+}
+function rain() {
+  if (wipe) { cx.clearRect(0, 0, cv.width, cv.height); wipe = false; }
+  if (!root.classList.contains("hack")) return;
+  // jejak dihapus pelan supaya latar tetap tembus pandang
+  cx.globalCompositeOperation = "destination-out";
+  cx.fillStyle = "rgba(0,0,0,.14)"; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.globalCompositeOperation = "source-over";
+  cx.fillStyle = "#24392b"; cx.font = "14px monospace";
+  const glyphs = "01<>{}$#アイウ";
+  drops.forEach((y, i) => {
+    cx.fillText(glyphs[Math.random() * glyphs.length | 0], i * 16, y * 16);
+    drops[i] = y * 16 > cv.height && Math.random() > .97 ? 0 : y + 1;
+  });
+}
+const lines = {
+  en: "$ whoami\ndandi — aspiring developer\n$ cat focus.txt\npython, javascript, ethical hacking\n$ status\nlearning every day",
+  id: "$ whoami\ndandi — calon developer\n$ cat fokus.txt\npython, javascript, ethical hacking\n$ status\nbelajar tiap hari"
+};
+let n = 0, lang = "en", rainAt = 0, typeAt = 0;
+function type() {
+  if (root.dataset.lang !== lang) { lang = root.dataset.lang; n = 0; }
+  n = calm ? lines[lang].length : Math.min(lines[lang].length, n + 1);
+  $("term").textContent = lines[lang].slice(0, n) + "█";
+}
+function tick(now) {
+  const dy = last < 0 ? 0 : scrollY - last;
+  const next = Math.abs(lean) < .05 && !dy ? 0 : lean * .9 + Math.max(-60, Math.min(60, dy)) * .02;
+  if (dirty || dy || next !== lean) { lean = next; paint(); }
+  last = scrollY; dirty = false;
+  if (!calm && now - rainAt > 70) { rain(); rainAt = now; }
+  if (now - typeAt > 40) { type(); typeAt = now; }
+  if (draw3d) draw3d(now);
+  requestAnimationFrame(tick);
+}
+size(); addEventListener("resize", size);
+requestAnimationFrame(tick);
+
+/* 3D dimuat setelah teks; gambar diam dipakai kalau tidak bisa */
+addEventListener("load", () => {
+  if (calm) return;
+  const probe = document.createElement("canvas").getContext("webgl2");
+  if (!probe) return;
+  import("./hero3d.js")
+    .then(m => m.start($("stage"), () => getComputedStyle(root).getPropertyValue("--ink").trim().slice(0, 7)))
+    .then(draw => { draw3d = draw; })
+    .catch(e => console.warn("3D tidak dimuat:", e));
+});
+</script>
+</body>
+</html>
